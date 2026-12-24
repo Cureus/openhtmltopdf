@@ -72,6 +72,21 @@ RSpec.describe OpenHtmlToPdf do
       end
     end
 
+    it "prints text whose fonts are all unknown in the last-resort font" do
+      Dir.mktmpdir do |dir|
+        # Next to other text this used to fail with FontNotFoundException; on its own the text was left out
+        beside_text = "<p style=\"font-family: MyriadPro\">Run <samp>x</samp> now</p>"
+        alone = "<pre>x</pre>"
+
+        [beside_text, alone].each_with_index do |html, index|
+          out = File.join(dir, "#{index}.pdf")
+          OpenHtmlToPdf.render("<html><body>#{html}</body></html>", output: out, compress: false)
+
+          expect(File.binread(out)).to match(/\bBT\b.*\bET\b/m)
+        end
+      end
+    end
+
     it "raises OpenHtmlToPdf::Error when the runner fails" do
       Dir.mktmpdir do |dir|
         bad = OpenHtmlToPdf::Renderer.new(java_jar: File.join(dir, "missing.jar"))
