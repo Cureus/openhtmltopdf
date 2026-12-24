@@ -112,6 +112,8 @@ body {
 }
 ```
 
+Text whose fonts are all unknown prints in Myriad Pro (regular or bold), which is registered as the last-resort font. Without one, the renderer leaves that text out of the PDF or fails with `FontNotFoundException`.
+
 Verify embedding with:
 
 ```bash

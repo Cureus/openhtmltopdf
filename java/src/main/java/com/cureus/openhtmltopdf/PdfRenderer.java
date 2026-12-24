@@ -1,5 +1,6 @@
 package com.cureus.openhtmltopdf;
 
+import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder.FSFontUseCase;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 
 import org.apache.pdfbox.Loader;
@@ -20,11 +21,16 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 
 public class PdfRenderer {
 
     private static final String FONT_FAMILY = "MyriadPro";
+
+    // Used when none of an element's fonts are known. Without it the renderer
+    // leaves that text out of the PDF, or fails with FontNotFoundException.
+    private static final String LAST_RESORT_FAMILY = "LastResort";
 
     private static final String LIGHT_FONT =
         "/fonts/myriadprolight.ttf";
@@ -196,6 +202,24 @@ public class PdfRenderer {
                     700,
                     PdfRendererBuilder.FontStyle.NORMAL,
                     true
+                )
+
+                .useFont(
+                    regularFont,
+                    LAST_RESORT_FAMILY,
+                    400,
+                    PdfRendererBuilder.FontStyle.NORMAL,
+                    true,
+                    EnumSet.of(FSFontUseCase.FALLBACK_FINAL)
+                )
+
+                .useFont(
+                    boldFont,
+                    LAST_RESORT_FAMILY,
+                    700,
+                    PdfRendererBuilder.FontStyle.NORMAL,
+                    true,
+                    EnumSet.of(FSFontUseCase.FALLBACK_FINAL)
                 )
 
                 .usePdfUaAccessibility(true)
